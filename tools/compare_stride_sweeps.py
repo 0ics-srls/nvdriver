@@ -13,11 +13,14 @@ readings of a file agree, the ratio is scaled by their mean. When they differ, t
 the time of a pair is not known, and it need not lie between the readings; the scaled ratio is
 then printed once for each reading and never as one number.
 
-Exit status: 0 done, 1 an --expect check failed, 2 the files cannot be compared.
+--csv never writes to a file that is also A or B, by name, symlink or hard link.
+
+Exit status: 0 done, 1 an --expect check failed, 2 the files cannot be compared or --csv names an input.
 """
 import argparse
 import csv
 import math
+import os
 import statistics
 import sys
 
@@ -120,6 +123,11 @@ def main(argv=None):
     except ValueError:
         parser.error("--within takes numbers; --expect-within takes PCT:COUNT")
 
+    for name in (args.a, args.b):
+        if args.csv and os.path.exists(args.csv) and os.path.samefile(args.csv, name):
+            print(f"error: --csv {args.csv} is the same file as input {name}; refusing to overwrite it",
+                  file=sys.stderr)
+            return 2
     try:
         (ha, ma, sa), (hb, mb, sb) = load(args.a), load(args.b)
     except (OSError, ValueError, KeyError, TypeError) as error:   # unreadable, or not a sweep CSV
