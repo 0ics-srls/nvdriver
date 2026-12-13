@@ -124,7 +124,8 @@ def main(argv=None):
         parser.error("--within takes numbers; --expect-within takes PCT:COUNT")
 
     for name in (args.a, args.b):
-        if args.csv and os.path.exists(args.csv) and os.path.samefile(args.csv, name):
+        # A missing input is reported by load() below, not here.
+        if args.csv and os.path.exists(args.csv) and os.path.exists(name) and os.path.samefile(args.csv, name):
             print(f"error: --csv {args.csv} is the same file as input {name}; refusing to overwrite it",
                   file=sys.stderr)
             return 2

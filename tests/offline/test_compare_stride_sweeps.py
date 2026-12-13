@@ -110,6 +110,16 @@ class CompareTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertTrue((tmp / "pairs.csv").read_text().startswith("span_bytes,"))
 
+    def test_a_missing_input_with_an_existing_csv_output_is_an_input_error(self):
+        with TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "out.csv").write_text("keep\n")
+            done = self.run_tool(tmp / "nope1.csv", tmp / "nope2.csv", "--csv", tmp / "out.csv")
+            self.assertEqual(done.returncode, 2, done.stderr)
+            self.assertIn("error:", done.stderr)
+            self.assertNotIn("Traceback", done.stderr)
+            self.assertEqual((tmp / "out.csv").read_text(), "keep\n")
+
     def test_a_ratio_on_the_tolerance_limit_is_inside_it(self):
         # 101 / 100 - 1 is 0.010000000000000009 as a binary float.
         with TemporaryDirectory() as tmp:
